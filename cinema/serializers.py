@@ -88,15 +88,19 @@ class MovieSessionSerializer(serializers.ModelSerializer):
         fields = ("id", "show_time", "movie", "cinema_hall")
 
 
-class MovieSessionListSerializer(MovieSessionSerializer):
-    movie_title = serializers.CharField(source="movie.title", read_only=True)
+class MovieSessionTicketSerializer(serializers.ModelSerializer):
+    movie_title = serializers.CharField(
+        source="movie.title",
+        read_only=True
+    )
     cinema_hall_name = serializers.CharField(
-        source="cinema_hall.name", read_only=True
+        source="cinema_hall.name",
+        read_only=True
     )
     cinema_hall_capacity = serializers.IntegerField(
-        source="cinema_hall.capacity", read_only=True
+        source="cinema_hall.capacity",
+        read_only=True
     )
-    tickets_available = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = MovieSession
@@ -106,7 +110,15 @@ class MovieSessionListSerializer(MovieSessionSerializer):
             "movie_title",
             "cinema_hall_name",
             "cinema_hall_capacity",
-            "tickets_available"
+        )
+
+
+class MovieSessionListSerializer(MovieSessionTicketSerializer):
+    tickets_available = serializers.IntegerField(read_only=True)
+
+    class Meta(MovieSessionTicketSerializer.Meta):
+        fields = MovieSessionTicketSerializer.Meta.fields + (
+            "tickets_available",
         )
 
 
@@ -125,7 +137,7 @@ class MovieSessionDetailSerializer(MovieSessionSerializer):
 
 
 class TicketListSerializer(TicketSerializer):
-    movie_session = MovieSessionListSerializer(read_only=True)
+    movie_session = MovieSessionTicketSerializer(read_only=True)
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -135,6 +147,21 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = ("id", "tickets", "created_at")
         read_only_fields = ("id", "created_at")
+
+    def validate_tickets(self, tickets):
+        seen_tickets = set()
+        for ticket in tickets:
+            ticket_key = (
+                ticket["movie_session"],
+                ticket["row"],
+                ticket["seat"],
+            )
+            if ticket_key in seen_tickets:
+                raise serializers.ValidationError(
+                    "Duplicate tickets for the same movie session"
+                )
+            seen_tickets.add(ticket_key)
+        return tickets
 
     def create(self, validated_data):
         tickets_data = validated_data.pop("tickets")

@@ -155,7 +155,10 @@ class OrderViewSet(viewsets.ModelViewSet):
 
 
 class TicketViewSet(viewsets.ModelViewSet):
-    queryset = Ticket.objects.all()
+    queryset = Ticket.objects.select_related(
+        "movie_session__movie", "movie_session__cinema_hall"
+    )
+    permission_classes = [IsAuthenticated]
     pagination_class = None
 
     def get_serializer_class(self):
