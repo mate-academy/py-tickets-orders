@@ -57,6 +57,10 @@ class MovieSession(models.Model):
     class Meta:
         ordering = ["-show_time"]
 
+    @property
+    def tickets_available(self) -> int:
+        return (self.cinema_hall.capacity - self.tickets.count())
+
     def __str__(self):
         return self.movie.title + " " + str(self.show_time)
 
@@ -76,13 +80,20 @@ class Order(models.Model):
 
 class Ticket(models.Model):
     movie_session = models.ForeignKey(
-        MovieSession, on_delete=models.CASCADE, related_name="tickets"
+        MovieSession,
+        on_delete=models.CASCADE,
+        related_name="tickets"
     )
     order = models.ForeignKey(
-        Order, on_delete=models.CASCADE, related_name="tickets"
+        Order,
+        on_delete=models.CASCADE,
+        related_name="tickets"
     )
     row = models.IntegerField()
     seat = models.IntegerField()
+
+    class Meta:
+        unique_together = ("movie_session", "row", "seat")
 
     def clean(self):
         for ticket_attr_value, ticket_attr_name, cinema_hall_attr_name in [
@@ -92,6 +103,7 @@ class Ticket(models.Model):
             count_attrs = getattr(
                 self.movie_session.cinema_hall, cinema_hall_attr_name
             )
+
             if not (1 <= ticket_attr_value <= count_attrs):
                 raise ValidationError(
                     {
@@ -118,6 +130,3 @@ class Ticket(models.Model):
         return (
             f"{str(self.movie_session)} (row: {self.row}, seat: {self.seat})"
         )
-
-    class Meta:
-        unique_together = ("movie_session", "row", "seat")
