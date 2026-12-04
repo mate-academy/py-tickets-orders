@@ -2,7 +2,15 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
-from cinema.models import Genre, Actor, CinemaHall, Movie, MovieSession, Order, Ticket
+from cinema.models import (
+    Genre,
+    Actor,
+    CinemaHall,
+    Movie,
+    MovieSession,
+    Order,
+    Ticket,
+)
 
 
 class GenreSerializer(serializers.ModelSerializer):
@@ -30,8 +38,12 @@ class MovieSerializer(serializers.ModelSerializer):
 
 
 class MovieListSerializer(MovieSerializer):
-    genres = serializers.SlugRelatedField(many=True, read_only=True, slug_field="name")
-    actors = serializers.SlugRelatedField(many=True, read_only=True, slug_field="full_name")
+    genres = serializers.SlugRelatedField(
+        many=True, read_only=True, slug_field="name"
+    )
+    actors = serializers.SlugRelatedField(
+        many=True, read_only=True, slug_field="full_name"
+    )
 
 
 class MovieDetailSerializer(MovieSerializer):
@@ -51,8 +63,12 @@ class MovieSessionSerializer(serializers.ModelSerializer):
 
 class MovieSessionListSerializer(MovieSessionSerializer):
     movie_title = serializers.CharField(source="movie.title", read_only=True)
-    cinema_hall_name = serializers.CharField(source="cinema_hall.name", read_only=True)
-    cinema_hall_capacity = serializers.IntegerField(source="cinema_hall.capacity", read_only=True)
+    cinema_hall_name = serializers.CharField(
+        source="cinema_hall.name", read_only=True
+    )
+    cinema_hall_capacity = serializers.IntegerField(
+        source="cinema_hall.capacity", read_only=True
+    )
     tickets_available = serializers.SerializerMethodField()
 
     def get_tickets_available(self, obj):
@@ -60,7 +76,14 @@ class MovieSessionListSerializer(MovieSessionSerializer):
 
     class Meta:
         model = MovieSession
-        fields = ("id", "show_time", "movie_title", "cinema_hall_name", "cinema_hall_capacity", "tickets_available")
+        fields = (
+            "id",
+            "show_time",
+            "movie_title",
+            "cinema_hall_name",
+            "cinema_hall_capacity",
+            "tickets_available",
+        )
 
 
 class TakenPlaceSerializer(serializers.ModelSerializer):
@@ -72,7 +95,9 @@ class TakenPlaceSerializer(serializers.ModelSerializer):
 class MovieSessionDetailSerializer(MovieSessionSerializer):
     movie = MovieListSerializer(read_only=True)
     cinema_hall = CinemaHallSerializer(read_only=True)
-    taken_places = TakenPlaceSerializer(source="tickets", many=True, read_only=True)
+    taken_places = TakenPlaceSerializer(
+        source="tickets", many=True, read_only=True
+    )
 
     class Meta:
         model = MovieSession
@@ -98,7 +123,9 @@ class TicketReadSerializer(serializers.ModelSerializer):
 
 
 class TicketCreateSerializer(serializers.ModelSerializer):
-    movie_session = serializers.PrimaryKeyRelatedField(queryset=MovieSession.objects.all())
+    movie_session = serializers.PrimaryKeyRelatedField(
+        queryset=MovieSession.objects.all()
+    )
 
     class Meta:
         model = Ticket
@@ -109,11 +136,19 @@ class TicketCreateSerializer(serializers.ModelSerializer):
         hall = session.cinema_hall
         row, seat = attrs["row"], attrs["seat"]
         if not 1 <= row <= hall.rows:
-            raise serializers.ValidationError({"row": f"Must be between 1 and {hall.rows}."})
+            raise serializers.ValidationError(
+                {"row": f"Must be between 1 and {hall.rows}."}
+            )
         if not 1 <= seat <= hall.seats_in_row:
-            raise serializers.ValidationError({"seat": f"Must be between 1 and {hall.seats_in_row}."})
-        if Ticket.objects.filter(movie_session=session, row=row, seat=seat).exists():
-            raise serializers.ValidationError("This seat is already taken for the selected session.")
+            raise serializers.ValidationError(
+                {"seat": f"Must be between 1 and {hall.seats_in_row}."}
+            )
+        if Ticket.objects.filter(
+            movie_session=session, row=row, seat=seat
+        ).exists():
+            raise serializers.ValidationError(
+                "This seat is already taken for the selected session."
+            )
         return attrs
 
 
@@ -137,7 +172,9 @@ class OrderCreateSerializer(serializers.ModelSerializer):
         for ticket in tickets:
             key = (ticket["movie_session"].id, ticket["row"], ticket["seat"])
             if key in seats:
-                raise serializers.ValidationError("Duplicate seats are not allowed in one order.")
+                raise serializers.ValidationError(
+                    "Duplicate seats are not allowed in one order."
+                )
             seats.add(key)
         return tickets
 
@@ -151,5 +188,7 @@ class OrderCreateSerializer(serializers.ModelSerializer):
         except DjangoValidationError as exc:
             raise serializers.ValidationError(exc.message_dict) from exc
         except IntegrityError as exc:
-            raise serializers.ValidationError("A requested seat is no longer available.") from exc
+            raise serializers.ValidationError(
+                "A requested seat is no longer available."
+            ) from exc
         return order

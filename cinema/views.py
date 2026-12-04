@@ -4,9 +4,16 @@ from rest_framework.permissions import IsAuthenticated
 
 from cinema.models import Genre, Actor, CinemaHall, Movie, MovieSession, Order
 from cinema.serializers import (
-    GenreSerializer, ActorSerializer, CinemaHallSerializer, MovieSerializer,
-    MovieSessionSerializer, MovieSessionListSerializer, MovieDetailSerializer,
-    MovieSessionDetailSerializer, MovieListSerializer, OrderReadSerializer,
+    GenreSerializer,
+    ActorSerializer,
+    CinemaHallSerializer,
+    MovieSerializer,
+    MovieSessionSerializer,
+    MovieSessionListSerializer,
+    MovieDetailSerializer,
+    MovieSessionDetailSerializer,
+    MovieListSerializer,
+    OrderReadSerializer,
     OrderCreateSerializer,
 )
 
@@ -22,7 +29,8 @@ class OrderViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return Order.objects.filter(user=self.request.user).prefetch_related(
-            "tickets__movie_session__movie", "tickets__movie_session__cinema_hall"
+            "tickets__movie_session__movie",
+            "tickets__movie_session__cinema_hall",
         )
 
     def get_serializer_class(self):
