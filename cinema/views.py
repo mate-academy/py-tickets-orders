@@ -139,3 +139,12 @@ class OrderViewSet(viewsets.ModelViewSet):
             return OrderListSerializer
 
         return serializer
+
+    def get_queryset(self):
+        queryset = self.queryset.filter(user=self.request.user)
+
+        if self.action == "retrieve":
+            queryset = queryset.prefetch_related(
+                "tickets__movie_session__movie"
+            )
+        return queryset
