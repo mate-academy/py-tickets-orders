@@ -84,6 +84,25 @@ class Ticket(models.Model):
     row = models.IntegerField()
     seat = models.IntegerField()
 
+    @staticmethod
+    def validate_row_and_seat(
+            row: int,
+            seat: int,
+            rows: int,
+            seat_in_rows: int,
+            error_to_raise
+    ):
+        errors = {}
+
+        if not 1 <= row <= rows:
+            errors["row"] = f"row must be between 1 and {rows}"
+
+        if not 1 <= seat <= seat_in_rows:
+            errors["seat"] = f"seat must be between 1 and {seat_in_rows}"
+
+        if errors:
+            raise error_to_raise(errors)
+
     def clean(self):
         for ticket_attr_value, ticket_attr_name, cinema_hall_attr_name in [
             (self.row, "row", "rows"),
@@ -111,7 +130,10 @@ class Ticket(models.Model):
     ):
         self.full_clean()
         super(Ticket, self).save(
-            force_insert, force_update, using, update_fields
+            force_insert=force_insert,
+            force_update=force_update,
+            using=using,
+            update_fields=update_fields
         )
 
     def __str__(self):
