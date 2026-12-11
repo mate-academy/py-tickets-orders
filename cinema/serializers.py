@@ -1,6 +1,5 @@
 from django.db import transaction
 from rest_framework import serializers
-from rest_framework.validators import UniqueTogetherValidator
 
 from cinema.models import (
     Genre,
@@ -101,6 +100,7 @@ class TicketSerializer(serializers.ModelSerializer):
                 cinema_hall_attr_name,
                 serializers.ValidationError,
             )
+        return attrs
 
 
 class TicketSeatSerializer(serializers.ModelSerializer):
