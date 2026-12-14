@@ -151,7 +151,6 @@ class OrderSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         tickets_data = validated_data.pop("tickets")
-        print(tickets_data)
         with transaction.atomic():
             order = Order.objects.create(**validated_data)
             for ticket in tickets_data:
