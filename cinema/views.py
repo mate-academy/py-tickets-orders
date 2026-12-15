@@ -41,6 +41,10 @@ def _parse_id_list(param: str | None) -> list[int]:
     ]
 
 
+class OrderPagination(PageNumberPagination):
+    page_size = 10
+
+
 class GenreViewSet(viewsets.ModelViewSet):
     queryset = Genre.objects.all()
     serializer_class = GenreSerializer
@@ -153,7 +157,7 @@ class MovieSessionViewSet(viewsets.ModelViewSet):
 
 class OrderViewSet(ListModelMixin, CreateModelMixin, GenericViewSet):
     permission_classes = (IsAuthenticated,)
-    pagination_class = PageNumberPagination
+    pagination_class = OrderPagination
 
     def get_queryset(self):
         return (
