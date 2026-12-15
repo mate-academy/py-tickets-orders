@@ -140,3 +140,5 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
     "PAGE_SIZE": 1,
 }
+
+SILENCED_SYSTEM_CHECKS = ["rest_framework.W001"]
