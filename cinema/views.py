@@ -160,11 +160,13 @@ class OrderViewSet(ListModelMixin, CreateModelMixin, GenericViewSet):
     pagination_class = OrderPagination
 
     def get_queryset(self):
-        return Order.objects.filter(
-            user=self.request.user
-        ).prefetch_related(
-            "tickets__movie_session__movie",
-            "tickets__movie_session__cinema_hall",
+        return (
+            Order.objects.filter(user=self.request.user)
+            .prefetch_related(
+                "tickets__movie_session__movie",
+                "tickets__movie_session__cinema_hall",
+            )
+            .order_by("-created_at")
         )
 
     def get_serializer_class(self):
